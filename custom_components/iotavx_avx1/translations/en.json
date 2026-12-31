@@ -13,7 +13,7 @@
         "title": "Reconfigure IOTAVX AVX1",
         "description": "Select the new serial port for the AVX1.",
         "data": {
-          "serial_port": "Serial Port"
+          "serial_port": "[%key:component::iotavx_avx1::config::step::user::data::serial_port%]"
         }
       }
     },
