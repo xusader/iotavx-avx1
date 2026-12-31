@@ -1,5 +1,31 @@
 # Changelog
 
+## [1.1.0] – 2026-12-31
+
+### Changed
+- Migrated serial communication from synchronous `pyserial` to asynchronous `serialx` with a persistent reader task, serialized command lock and automatic reconnection with exponential backoff.
+- Serial parameters are now set explicitly (9600 baud, 8 data bits, no parity, 1 stop bit).
+- Commands update mute, source, sound mode, volume and dimmer optimistically; power state remains based on real `DIM` heartbeats with a 30-second stale timeout.
+- Services `send_command`, `set_dimmer` and `navigate_menu` are registered globally and support an optional `config_entry_id`.
+- Options flow uses the modern `OptionsFlowWithReload` pattern; added a reconfigure flow to change the serial port.
+- Config flow uses `SerialPortSelector`, allowing local ports and manual `socket://` URLs.
+- Added `PARALLEL_UPDATES = 1` to all entity platforms and shared entity base in `entity.py`.
+- Entity translations added for German and English names; existing unique IDs remain unchanged.
+
+### Fixed
+- Serial read/write concurrency could mix command responses and heartbeats.
+- Serial errors now reset connection state and trigger coordinator `UpdateFailed`; setup raises `ConfigEntryNotReady` when the device cannot be reached.
+- Coordinator is explicitly bound to the config entry and shuts down cleanly.
+- `diagnostics.py` no longer awaits a synchronous status method.
+- Volume slider rollback, source/mode reset, dimmer state and connection status sensor availability issues fixed.
+- `set_dimmer` and `navigate_menu` are now implemented instead of only declared.
+- `ConfigEntry` runtime data is used instead of `hass.data`.
+
+### Documentation
+- README and examples updated to match the actually implemented entities and services.
+- Removed documentation for the unimplemented `remote`, `button` and center/sub/surround trim entities.
+- Updated minimum Home Assistant version to 2026.12 and documented the `serialx` requirement.
+
 ## [1.0.0] – 2026-03-22
 
 ### Added

@@ -9,6 +9,13 @@ send_command:
       example: "@112"
       selector:
         text:
+    config_entry_id:
+      name: Configuration entry
+      description: Optional IOTAVX AVX1 configuration entry (required if multiple entries exist).
+      required: false
+      selector:
+        config_entry:
+          integration: iotavx_avx1
 
 set_dimmer:
   name: Set Display Dimmer
@@ -24,6 +31,13 @@ set_dimmer:
           min: 0
           max: 10
           step: 1
+    config_entry_id:
+      name: Configuration entry
+      description: Optional IOTAVX AVX1 configuration entry (required if multiple entries exist).
+      required: false
+      selector:
+        config_entry:
+          integration: iotavx_avx1
 
 navigate_menu:
   name: Navigate OSD Menu
@@ -39,3 +53,10 @@ navigate_menu:
       example: '["menu", "down", "down", "enter"]'
       selector:
         object:
+    config_entry_id:
+      name: Configuration entry
+      description: Optional IOTAVX AVX1 configuration entry (required if multiple entries exist).
+      required: false
+      selector:
+        config_entry:
+          integration: iotavx_avx1

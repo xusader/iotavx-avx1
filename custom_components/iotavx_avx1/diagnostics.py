@@ -7,19 +7,14 @@ from typing import Any
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
-from .const import DOMAIN
-from .protocol import IOTAVXAVX1Protocol
-
 
 async def async_get_config_entry_diagnostics(
     hass: HomeAssistant, entry: ConfigEntry
 ) -> dict[str, Any]:
     """Return diagnostics for a config entry."""
-    data = hass.data[DOMAIN][entry.entry_id]
-    protocol: IOTAVXAVX1Protocol = data["protocol"]
-
-    # Query current status
-    status = await protocol.query_status()
+    runtime_data = entry.runtime_data
+    coordinator = runtime_data.coordinator
+    protocol = runtime_data.protocol
 
     return {
         "config": {
@@ -27,7 +22,8 @@ async def async_get_config_entry_diagnostics(
         },
         "connection": {
             "connected": protocol.connected,
+            "last_update_success": coordinator.last_update_success,
         },
-        "device_status": status,
+        "device_status": coordinator.data or protocol.state.as_dict(),
         "recent_commands": protocol.command_log,
     }

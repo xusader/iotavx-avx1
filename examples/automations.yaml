@@ -98,7 +98,7 @@
         volume_level: 0.25
     - service: number.set_value
       target:
-        entity_id: number.iotavx_avx1_dimmer
+        entity_id: number.iotavx_avx1_display_dimmer
       data:
         value: 2
   mode: single
@@ -138,11 +138,9 @@
       entity_id: input_boolean.avx1_speaker_setup
       to: "on"
   action:
-    - service: remote.send_command
-      target:
-        entity_id: remote.iotavx_avx1_remote
+    - service: iotavx_avx1.navigate_menu
       data:
-        command:
+        commands:
           - menu
           - down
           - down

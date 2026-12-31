@@ -87,20 +87,14 @@ cards:
           data:
             sound_mode: "Neo:6"
 
-  # Trim & Dimmer
+  # Display Dimmer
   - type: entities
     title: Feineinstellungen
     entities:
-      - entity: number.iotavx_avx1_dimmer
+      - entity: number.iotavx_avx1_display_dimmer
         name: Display Helligkeit
-      - entity: number.iotavx_avx1_center_trim
-        name: Center Trim
-      - entity: number.iotavx_avx1_sub_trim
-        name: Subwoofer Trim
-      - entity: number.iotavx_avx1_surround_trim
-        name: Surround Trim
 
-  # OSD-Navigation (Remote)
+  # OSD-Navigation
   - type: grid
     title: OSD Navigation
     columns: 3
@@ -113,11 +107,9 @@ cards:
         icon: mdi:arrow-up
         tap_action:
           action: call-service
-          service: remote.send_command
-          target:
-            entity_id: remote.iotavx_avx1_remote
+          service: iotavx_avx1.navigate_menu
           data:
-            command: [up]
+            commands: [up]
       - type: button
         name: ""
         show_name: false
@@ -126,56 +118,44 @@ cards:
         icon: mdi:arrow-left
         tap_action:
           action: call-service
-          service: remote.send_command
-          target:
-            entity_id: remote.iotavx_avx1_remote
+          service: iotavx_avx1.navigate_menu
           data:
-            command: [left]
+            commands: [left]
       - type: button
         icon: mdi:radiobox-marked
         name: OK
         tap_action:
           action: call-service
-          service: remote.send_command
-          target:
-            entity_id: remote.iotavx_avx1_remote
+          service: iotavx_avx1.navigate_menu
           data:
-            command: [enter]
+            commands: [enter]
       - type: button
         icon: mdi:arrow-right
         tap_action:
           action: call-service
-          service: remote.send_command
-          target:
-            entity_id: remote.iotavx_avx1_remote
+          service: iotavx_avx1.navigate_menu
           data:
-            command: [right]
+            commands: [right]
       - type: button
         icon: mdi:menu
         name: Menü
         tap_action:
           action: call-service
-          service: remote.send_command
-          target:
-            entity_id: remote.iotavx_avx1_remote
+          service: iotavx_avx1.navigate_menu
           data:
-            command: [menu]
+            commands: [menu]
       - type: button
         icon: mdi:arrow-down
         tap_action:
           action: call-service
-          service: remote.send_command
-          target:
-            entity_id: remote.iotavx_avx1_remote
+          service: iotavx_avx1.navigate_menu
           data:
-            command: [down]
+            commands: [down]
       - type: button
         icon: mdi:exit-run
         name: Exit
         tap_action:
           action: call-service
-          service: remote.send_command
-          target:
-            entity_id: remote.iotavx_avx1_remote
+          service: iotavx_avx1.navigate_menu
           data:
-            command: [exit]
+            commands: [exit]

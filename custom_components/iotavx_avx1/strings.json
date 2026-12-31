@@ -8,6 +8,13 @@
           "serial_port": "Serieller Port",
           "name": "Name"
         }
+      },
+      "reconfigure": {
+        "title": "IOTAVX AVX1 neu konfigurieren",
+        "description": "Wähle den neuen seriellen Port für den AVX1.",
+        "data": {
+          "serial_port": "Serieller Port"
+        }
       }
     },
     "error": {
@@ -24,6 +31,37 @@
         "data": {
           "scan_interval": "Abfrage-Intervall (Sekunden)"
         }
+      }
+    }
+  },
+  "entity": {
+    "number": {
+      "volume": {
+        "name": "Lautstärke"
+      },
+      "dimmer": {
+        "name": "Display Dimmer"
+      }
+    },
+    "select": {
+      "input": {
+        "name": "Eingang"
+      },
+      "sound_mode": {
+        "name": "Soundmodus"
+      }
+    },
+    "switch": {
+      "mute": {
+        "name": "Stummschaltung"
+      }
+    },
+    "sensor": {
+      "connection_status": {
+        "name": "Verbindungsstatus"
+      },
+      "source": {
+        "name": "Aktuelle Quelle"
       }
     }
   }

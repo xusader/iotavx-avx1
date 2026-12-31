@@ -1,30 +1,33 @@
 # IOTAVX AVX1 – Home Assistant Integration
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
-[![HA Version](https://img.shields.io/badge/Home%20Assistant-2024.1%2B-blue)](https://www.home-assistant.io/)
+[![HA Version](https://img.shields.io/badge/Home%20Assistant-2026.12%2B-blue)](https://www.home-assistant.io/)
 [![Validate](https://github.com/xusader/iotavx-avx1/actions/workflows/validate.yml/badge.svg)](https://github.com/xusader/iotavx-avx1/actions)
 
 A Home Assistant custom integration for the **IOTAVX AVX1** AV processor, controlled via its **RS-232 serial interface**.
 
 ## Features
 
-- **Power** on / off / standby detection
+- **Power** on / off with `DIM` heartbeat-based state detection
 - **Source selection** – all 12 inputs (HDMI 1–6, TV ARC, Coax, Optical, Analog 1/2, Bluetooth)
-- **Volume** control (absolute set, step up/down, mute)
+- **Volume** control (absolute set, step up/down, mute) and a volume number entity
 - **Sound mode** selection (Stereo, Pro Logic IIx, All Channel Stereo, Neo:6, Source Direct)
-- **Surround / Center / Sub trim** adjustments
 - **Display dimmer** (0–10)
-- **OSD remote control** – menu navigation via `remote` entity
-- **Quick-action buttons** – Source Up/Down, Mode Up/Down, Menu, System Reset
-- **Status polling** for real-time state updates
+- **OSD menu navigation** via the `iotavx_avx1.navigate_menu` service
+- **Status polling** via asynchronous serial communication (`serialx`)
 - **Automatic reconnection** with exponential backoff
+- **Connection status and current source sensors**
 - **Diagnostics** – downloadable debug data for issue reports
-- **Config Flow** – UI-based setup
+- **Config Flow** with serial port selection, options flow and reconfigure flow
 - **HACS compatible**
+
+## Power state behaviour
+
+The integration reports the media player as `on` only after receiving a real `DIM` heartbeat from the AVX1. Power is intentionally **not** updated optimistically when a command is sent. If no `DIM` heartbeat has been received for 30 seconds, the power state falls back to `off`.
 
 ## Requirements
 
-- Home Assistant **2024.1** or newer
+- Home Assistant **2026.12** or newer
 - IOTAVX AVX1 connected via RS-232 serial cable
 - A USB-to-serial adapter (e.g. FTDI-based) on the HA host, **or** a network serial bridge (e.g. ser2net, USR-TCP232)
 
@@ -49,22 +52,22 @@ A Home Assistant custom integration for the **IOTAVX AVX1** AV processor, contro
 3. Enter the serial port path (e.g. `/dev/ttyUSB0`) or a `socket://host:port` URL for network bridges
 4. Done – entities are created automatically
 
+The polling interval can be changed in the integration options (5–120 seconds). Use **Reconfigure** to change the serial port of an existing entry.
+
 ## Entities
+
+Entity IDs are generated from the Home Assistant UI language. The table shows the entities created in the German UI.
 
 | Entity | Type | Description |
 |--------|------|-------------|
-| `media_player.iotavx_avx1` | Media Player | Main control: power, volume, source, sound mode |
-| `remote.iotavx_avx1_remote` | Remote | OSD menu navigation (up/down/left/right/enter/exit/menu) |
-| `number.iotavx_avx1_dimmer` | Number | Display brightness (0–10) |
-| `number.iotavx_avx1_center_trim` | Number | Center channel trim |
-| `number.iotavx_avx1_sub_trim` | Number | Subwoofer trim |
-| `number.iotavx_avx1_surround_trim` | Number | Surround / surround back trim |
-| `button.iotavx_avx1_menu` | Button | Open OSD menu |
-| `button.iotavx_avx1_source_up` | Button | Next source |
-| `button.iotavx_avx1_source_down` | Button | Previous source |
-| `button.iotavx_avx1_mode_up` | Button | Next sound mode |
-| `button.iotavx_avx1_mode_down` | Button | Previous sound mode |
-| `button.iotavx_avx1_system_reset` | Button | Factory reset (config category) |
+| `media_player.iotavx_avx1` | Media Player | Main control: power, volume, source, sound mode, mute |
+| `number.iotavx_avx1_lautstarke` | Number | Volume (0.0–80.0 dB) |
+| `number.iotavx_avx1_display_dimmer` | Number | Display brightness (0–10) |
+| `select.iotavx_avx1_eingang` | Select | Input source |
+| `select.iotavx_avx1_soundmodus` | Select | Sound mode |
+| `switch.iotavx_avx1_stummschaltung` | Switch | Mute |
+| `sensor.iotavx_avx1_verbindungsstatus` | Sensor (diagnostic) | Connection status (`Verbunden` / `Getrennt`) |
+| `sensor.iotavx_avx1_aktuelle_quelle` | Sensor | Current source |
 
 ## RS-232 Connection
 
@@ -78,6 +81,8 @@ The AVX1 uses a standard DB9 serial connection:
 | Stop bits | 1 |
 
 ## Services
+
+All services accept an optional `config_entry_id` field. It is required only when multiple IOTAVX AVX1 configuration entries are loaded.
 
 ### `iotavx_avx1.send_command`
 
@@ -99,30 +104,30 @@ data:
   level: 5
 ```
 
-### `remote.send_command`
+### `iotavx_avx1.navigate_menu`
 
-Navigate the OSD menu.
+Navigate the OSD menu by sending a sequence of button names or raw RS-232 commands.
 
 ```yaml
-service: remote.send_command
-target:
-  entity_id: remote.iotavx_avx1_remote
+service: iotavx_avx1.navigate_menu
 data:
-  command:
+  commands:
     - menu
     - down
     - down
     - enter
 ```
 
-Available buttons: `menu`, `up`, `down`, `left`, `right`, `enter`, `exit`, `back`, `return`, `power_on`, `power_off`. You can also send raw RS-232 commands prefixed with `@`.
+Available buttons: `menu`, `up`, `down`, `left`, `right`, `enter`, `exit`, `back`, `return`. You can also send raw RS-232 commands prefixed with `@`.
 
 ## Examples
 
 See the `examples/` directory for:
 
 - **`automations.yaml`** – Kino-Modus, Nachtmodus, PS5-Auto-Input, Lautstärke-Begrenzung, OSD-Navigation
-- **`lovelace.yaml`** – Full dashboard card with source buttons, sound mode buttons, trim sliders, and OSD navigation grid
+- **`lovelace.yaml`** – Dashboard card with source buttons, sound mode buttons, display dimmer and OSD navigation grid
+
+The examples use the entity IDs generated by the German UI; adjust them if your Home Assistant instance uses another language.
 
 ## Diagnostics
 

@@ -6,6 +6,7 @@ DEFAULT_NAME = "IOTAVX AVX1"
 CONF_SERIAL_PORT = "serial_port"
 CONF_NAME = "name"
 CONF_SCAN_INTERVAL = "scan_interval"
+ATTR_CONFIG_ENTRY_ID = "config_entry_id"
 
 # RS-232 settings
 SERIAL_BAUDRATE = 9600
@@ -13,9 +14,19 @@ SERIAL_BYTESIZE = 8
 SERIAL_PARITY = "N"
 SERIAL_STOPBITS = 1
 SERIAL_TIMEOUT = 1.0
+SERIAL_READ_IDLE_SECONDS = 0.25
 
 # Polling interval in seconds
 SCAN_INTERVAL_SECONDS = 10
+
+# How long without a DIM heartbeat the device counts as powered off
+POWER_STALE_AFTER_SECONDS = 30
+
+# Reconnect and refresh behaviour
+RECONNECT_INITIAL_DELAY_SECONDS = 2
+RECONNECT_MAX_DELAY_SECONDS = 60
+VERIFY_REFRESH_DELAY_SECONDS = 2.0
+MENU_COMMAND_DELAY_SECONDS = 0.2
 
 # --- RS-232 Command Set ---
 
@@ -101,4 +112,17 @@ SOUND_MODE_MAP: dict[str, str] = {
     "All Channel Stereo": CMD_MODE_ALL_CH_STEREO,
     "Neo:6": CMD_MODE_NEO6,
     "Source Direct": CMD_MODE_SOURCE_DIRECT,
+}
+
+# Menu navigation mapping: service button name -> command
+MENU_COMMAND_MAP: dict[str, str] = {
+    "menu": CMD_MENU,
+    "up": CMD_UP_ARROW,
+    "down": CMD_DOWN_ARROW,
+    "left": CMD_LEFT_ARROW,
+    "right": CMD_RIGHT_ARROW,
+    "enter": CMD_ENTER,
+    "exit": CMD_EXIT,
+    "back": CMD_RETURN,
+    "return": CMD_RETURN,
 }
