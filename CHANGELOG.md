@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.1.1] – 2027-01-01
+
+### Changed
+- Replaced `brand/icon.png` and `brand/icon@2x.png` with the new IOTAVX logo: transparent background, diagonal white/red split bar without lettering, official IOTAVX red `#FF3235`.
+- Added `brand/logo.png` and `brand/logo@2x.png`.
+
 ## [1.1.0] – 2026-12-31
 
 ### Changed
